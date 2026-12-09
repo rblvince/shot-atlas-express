@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// What a shot needs to be filmed: NONE means "just the phone"
+enum Equipment {
+  NONE
+  TRIPOD
+  GIMBAL
+  SLIDER
+  DRONE
+}
+
+// Shot families: framing, angle, movement, editing, light
+model Family {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique @db.VarChar(50)
+  color     String   @db.VarChar(7)
+  shots     Shot[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Shot {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique @db.VarChar(80)
+  description String    @db.Text
+  emotion     String    @db.VarChar(150)
+  phoneTip    String    @db.Text
+  equipment   Equipment @default(NONE)
+  frame       String?   @db.VarChar(255)
+  familyId    Int
+  family      Family    @relation(fields: [familyId], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}

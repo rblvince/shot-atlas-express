@@ -1,6 +1,12 @@
+import { UnauthorizedError } from 'express-oauth2-jwt-bearer';
 import sendError from '../utils/sendError.js';
 
 function errorsHandler(err, req, res, next) {
+  // Missing, malformed, expired or foreign token: always 401, with the Bearer challenge header.
+  if (err instanceof UnauthorizedError) {
+    res.set(err.headers);
+    return sendError(res, 401, 'Unauthorized');
+  }
   // Malformed JSON body: express.json() marks it with type 'entity.parse.failed'.
   if (err.type === 'entity.parse.failed') return sendError(res, 400, 'Invalid JSON body');
   // Unique constraint hit by a race between our check and the write.

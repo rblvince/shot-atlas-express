@@ -2,6 +2,10 @@ import prisma from '../lib/prismaClient.js';
 import sendError from '../utils/sendError.js';
 import parseShotQuery from '../utils/parseShotQuery.js';
 import parseShotBody from '../utils/parseShotBody.js';
+import fs from 'node:fs/promises';
+import {
+  detectImageType, uploadFrameName, uploadedFramePath, removeUploadedFrame, UPLOADS_DIR,
+} from '../utils/frameFile.js';
 
 // GET /shots?family=&equipment=&q=&page= — light list, filtered and paginated
 async function index(req, res) {
@@ -87,6 +91,33 @@ async function update(req, res) {
   if (conflict) return sendError(res, conflict.status, conflict.error);
 
   const updatedShot = await prisma.shot.update({ where: { id: found.id }, data });
+  // A frame replaced through JSON (or cleared with null) leaves its uploaded file behind.
+  if (data.frame !== undefined && data.frame !== found.shot.frame) await removeUploadedFrame(found.shot.frame, found.id);
+  res.json(updatedShot);
+}
+
+// PUT /shots/:id/frame — multipart, field "frame": PNG, JPEG or WebP up to 2 MB
+async function uploadFrame(req, res) {
+  const found = await findShot(req);
+  if (found.error) return sendError(res, found.status, found.error);
+  if (!req.file) return sendError(res, 400, 'Missing frame file');
+
+  const ext = detectImageType(req.file.buffer);
+  if (!ext) return sendError(res, 400, 'Frame must be a PNG, JPEG or WebP image');
+
+  const frame = uploadFrameName(found.id, ext);
+  await fs.mkdir(UPLOADS_DIR, { recursive: true });
+  await fs.writeFile(uploadedFramePath(frame), req.file.buffer, { flag: 'wx' });
+
+  let updatedShot;
+  try {
+    updatedShot = await prisma.shot.update({ where: { id: found.id }, data: { frame } });
+  } catch (err) {
+    await removeUploadedFrame(frame, found.id);
+    throw err;
+  }
+
+  await removeUploadedFrame(found.shot.frame, found.id);
   res.json(updatedShot);
 }
 
@@ -96,7 +127,8 @@ async function destroy(req, res) {
   if (found.error) return sendError(res, found.status, found.error);
 
   await prisma.shot.delete({ where: { id: found.id } });
+  await removeUploadedFrame(found.shot.frame, found.id);
   res.sendStatus(204);
 }
 
-export default { index, show, store, update, destroy };
+export default { index, show, store, update, uploadFrame, destroy };

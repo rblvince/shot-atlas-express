@@ -34,6 +34,7 @@ model Shot {
   phoneTip    String    @db.Text
   equipment   Equipment @default(NONE)
   frame       String?   @db.VarChar(255)
+  frameCredit String?   @db.VarChar(255)
   familyId    Int
   family      Family    @relation(fields: [familyId], references: [id])
   createdAt   DateTime  @default(now())

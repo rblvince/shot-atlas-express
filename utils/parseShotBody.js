@@ -13,6 +13,7 @@ const TEXT_FIELDS = [
   { key: 'phoneTip', max: 2000 },
 ];
 const FRAME_MAX = 255;
+const NULLABLE_FIELDS = ['frame', 'frameCredit'];
 
 function parseShotBody(body, { partial = false } = {}) {
   if (body === null || typeof body !== 'object' || Array.isArray(body)) return { error: 'Invalid body' };
@@ -40,10 +41,12 @@ function parseShotBody(body, { partial = false } = {}) {
     data.equipment = value;
   }
 
-  if (has('frame')) {
-    const { frame } = body;
-    if (frame !== null && (!isStringValid(frame) || frame.length > FRAME_MAX)) return { error: 'Invalid frame' };
-    data.frame = frame === null ? null : frame.trim();
+  // frame and frameCredit: a short string, or null to clear it
+  for (const key of NULLABLE_FIELDS) {
+    if (!has(key)) continue;
+    const value = body[key];
+    if (value !== null && (!isStringValid(value) || value.trim().length > FRAME_MAX)) return { error: `Invalid ${key}` };
+    data[key] = value === null ? null : value.trim();
   }
 
   if (partial && Object.keys(data).length === 0) return { error: 'Nothing to update' };

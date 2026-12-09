@@ -64,3 +64,15 @@ test('unknown fields are ignored, a missing body is an error', () => {
   assert.equal(data.id, undefined);
   assert.equal(parseShotBody(undefined).error, 'Invalid body');
 });
+
+test('frameCredit accepts a short string or null', () => {
+  const credit = 'Matheus Bertelli · StockSnap · CC0';
+  assert.equal(parseShotBody({ ...valid, frameCredit: ` ${credit} ` }).data.frameCredit, credit);
+  assert.equal(parseShotBody({ ...valid, frameCredit: null }).data.frameCredit, null);
+  assert.equal(parseShotBody({ ...valid, frameCredit: 'x'.repeat(256) }).error, 'Invalid frameCredit');
+  assert.equal(parseShotBody({ ...valid, frameCredit: 3 }).error, 'Invalid frameCredit');
+});
+
+test('partial body: frameCredit alone is a valid update', () => {
+  assert.deepEqual(parseShotBody({ frameCredit: null }, { partial: true }).data, { frameCredit: null });
+});

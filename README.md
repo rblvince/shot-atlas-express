@@ -15,7 +15,7 @@
 
 ## On screen
 
-The backend of *Atlante delle inquadrature*. The interface lives in [webapp-react](../webapp-react).
+The backend of *Atlante delle inquadrature*. The interface lives in [shot-atlas-react](https://github.com/rblvince/shot-atlas-react).
 
 | Method | Path | Who | What |
 |---|---|---|---|

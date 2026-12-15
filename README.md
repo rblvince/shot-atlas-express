@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/Express-5-3446c4" alt="Express 5">
   <img src="https://img.shields.io/badge/Prisma-7-3446c4" alt="Prisma 7">
   <img src="https://img.shields.io/badge/MySQL-8-3446c4" alt="MySQL 8">
-  <img src="https://img.shields.io/badge/tests-57_passing-1e7a4f" alt="57 tests passing">
+  <img src="https://img.shields.io/badge/tests-61_passing-1e7a4f" alt="61 tests passing">
   <img src="https://img.shields.io/badge/photos-CC0-3a4166" alt="Photos CC0">
 </p>
 
@@ -29,6 +29,8 @@ The backend of *Atlante delle inquadrature*. The interface lives in [webapp-reac
 
 Every error has the same shape: `{ "error": "Invalid equipment", "status": 400 }`.
 
+The frames are static files: `/frames/<slug>.jpg` (1280 px), `/frames/640/<slug>.jpg` (the copy for small slots) and `/uploads/…` for the owner's own frames.
+
 ## Cast
 
 | Role | Technology |
@@ -46,6 +48,7 @@ Every error has the same shape: `{ "error": "Invalid equipment", "status": 400 }
 - **Writes go through three gates.** Rate limit, then a valid Auth0 token, then the token's `sub` must be the owner's: being logged in is not enough to change the catalogue.
 - **An upload is what its bytes say.** The frame's type comes from its signature, never from the file name or the browser's claim; the file is checked in memory before anything is written, and only `public/uploads` is ever written or cleaned.
 - **Validation at the boundary.** Query strings and bodies are parsed by small functions that return either clean data or an error message, so controllers never see raw input.
+- **Frames are cached, uploads are not.** The atlas frames change only with a deploy, so the browser keeps them for a week; uploads can be replaced at any time and get no cache header. Every static file is sent with `nosniff`. `scripts/frame-variants.sh` rebuilds the 640 px copies after a photo changes.
 - **The proxy is trusted by count.** Behind a host's proxy every request looks like it comes from one IP, which would make the rate limit useless. `TRUST_PROXY=1` trusts exactly one hop; `true` is refused, because it would let a client fake its IP.
 
 ## Shoot it yourself
@@ -64,10 +67,10 @@ Needs Node, pnpm and a MySQL database. `.env.example` lists every key: `PORT`, `
 ## Dailies
 
 ```sh
-pnpm test    # node:test: 57 tests
+pnpm test    # node:test: 61 tests
 ```
 
-They cover the Auth0 settings and the owner check, the body parsing, the frame type detection and file paths, the seed data (all 50 shots must pass the API's own validation), the slugs and the environment readers.
+They cover the Auth0 settings and the owner check, the body parsing, the frame type detection and file paths, the seed data (all 50 shots must pass the API's own validation), the slugs, the environment readers and the static-file headers.
 
 ## Credits
 

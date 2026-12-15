@@ -36,7 +36,7 @@ The frames are static files: `/frames/<slug>.jpg` (1280 px), `/frames/640/<slug>
 | Role | Technology |
 |---|---|
 | Server | Node, Express 5 (ES modules) |
-| Data | MySQL 8, Prisma 7 with the MariaDB driver adapter; 3 migrations and a seed |
+| Data | MySQL 8, Prisma 7 with the MariaDB driver adapter; 2 migrations and a seed |
 | Auth | Auth0 access tokens checked by `express-oauth2-jwt-bearer`, plus an owner check |
 | Uploads | multer in memory, file type read from the bytes |
 | Protection | CORS for one origin, `express-rate-limit` on writes, `trust proxy` by hop count |
